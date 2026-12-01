@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,29 +12,286 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
+    :root{
+      --ink:#161617; --muted:#6e6e73; --dot:#c7c7cc; --bg:#f0f0f2; --card:#fff;
+      /* Espacements verticaux qui se resserrent sur les petits écrans */
+      --top:clamp(12px,3.2svh,28px);
+      --gap-title:clamp(14px,4svh,34px);
+      --bottom:clamp(18px,4.5svh,38px);
+    }
     *{box-sizing:border-box;margin:0;padding:0}
-    html,body{height:100%;background:#f0f0f2;color:#161617;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-    .screen{position:relative;max-width:430px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;align-items:center;
-      padding:calc(env(safe-area-inset-top) + 70px) 24px calc(env(safe-area-inset-bottom) + 40px)}
-    .close{position:absolute;top:calc(env(safe-area-inset-top) + 64px);right:18px;width:28px;height:28px;border:0;background:none;display:grid;place-items:center;opacity:.9}
-    .logo{margin-top:90px;width:274px;max-width:72vw;height:auto}
-    .lead{margin-top:14px;font-size:18px;line-height:1.3;text-align:center;max-width:340px}
-    .art{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding:16px 0}
-    .art img{width:100%;max-width:340px;height:auto}
-    .btn{width:264px;height:56px;border:0;border-radius:28px;background:#161617;color:#fff;font:600 18px Outfit,system-ui,sans-serif;cursor:pointer}
-    .btn:active{transform:scale(.98)}
-    @media (max-height:700px){.logo{margin-top:40px}.art img{max-width:260px}}
+    html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;
+      -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow:hidden}
+    button,textarea{font:inherit;color:inherit}
+    button{cursor:pointer;border:0;background:none}
+
+    /* Un écran = barre du haut + contenu (défilable si l'écran est trop petit) + bouton toujours visible en bas */
+    .screen{display:none;flex-direction:column;width:100%;max-width:440px;margin:0 auto;
+      height:100vh;height:100svh;
+      /* En bas : la marge Figma (72px) sur grand écran, jamais moins que la zone système + 18px */
+      padding:calc(env(safe-area-inset-top) + var(--top)) 0 max(calc(env(safe-area-inset-bottom) + 18px), var(--bottom))}
+    .screen.on{display:flex}
+    .screen{--bottom:clamp(18px,8.4svh,72px)}
+    .screen.two-actions{--bottom:clamp(6px,4svh,34px)}
+
+    .bar{flex:none;position:relative;height:20px;margin:0 24px;display:flex;align-items:center;justify-content:center}
+    .back{position:absolute;left:-16px;top:-12px;width:44px;height:44px;display:grid;place-items:center}
+    .back img{width:12px;height:20px;display:block}
+    .skip{position:absolute;right:0;top:0;font-weight:600;font-size:16px;line-height:1.22;color:var(--muted)}
+    .skip::before{content:"";position:absolute;inset:-12px -12px}
+    .close{position:absolute;right:-14px;top:-8px;width:44px;height:44px;display:grid;place-items:center}
+    .dots{display:flex;gap:8px}
+    .dots i{width:6px;height:6px;border-radius:3px;background:var(--dot)}
+    .dots i.done{background:var(--ink)}
+    .dots i.now{width:20px;background:var(--ink)}
+
+    .body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+      display:flex;flex-direction:column;align-items:center;padding:0 24px}
+    .body::-webkit-scrollbar{display:none}
+
+    h1,h2{font-weight:600;font-size:26px;line-height:1.22;text-align:center;max-width:340px;margin-top:var(--gap-title)}
+    .sub{margin-top:10px;font-size:16px;line-height:1.22;color:var(--muted);text-align:center;max-width:340px}
+
+    /* Illustrations : le fond clair du PNG disparaît sur le gris */
+    .art{flex:1 1 auto;min-height:120px;width:100%;display:flex;align-items:center;justify-content:center;padding:12px 0}
+    .art img{display:block;width:var(--size);max-width:100%;max-height:100%;aspect-ratio:1;object-fit:contain;
+      filter:brightness(1.08);mix-blend-mode:multiply}
+
+    .foot{flex:none;display:flex;flex-direction:column;align-items:center;padding:12px 24px 0}
+    .cta{width:264px;max-width:100%;height:56px;border-radius:28px;background:var(--ink);color:#fff;
+      font-weight:600;font-size:18px;line-height:1.22;transition:transform .12s}
+    .cta:active{transform:scale(.97)}
+    .ghost{margin-top:6px;width:264px;height:44px;border-radius:28px;font-weight:600;font-size:18px;line-height:1.3}
+
+    /* 01 · Accueil */
+    #s1 .logo{display:block;width:274px;max-width:100%;height:auto;margin-top:clamp(20px,9svh,76px)}
+    #s1 .lead{margin-top:14px;font-size:18px;line-height:1.3;letter-spacing:-.02em;text-align:center;max-width:340px}
+    #s1 .art{--size:340px}
+
+    /* 03 · Choix */
+    .choices{flex:none;width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+    .choice{height:52px;border-radius:26px;background:var(--card);font-weight:600;font-size:17px;line-height:1.22;transition:background .15s,color .15s}
+    .choice[aria-pressed=true],.chip[aria-pressed=true],.reply[aria-pressed=true]{background:var(--ink);color:#fff}
+
+    /* 06 · Ce qui ne va pas */
+    .wide{width:100%;max-width:340px}
+    .label{margin-top:24px;font-weight:600;font-size:15px;line-height:1.25;align-self:center}
+    .chips{display:flex;flex-wrap:wrap;gap:11px 8px;margin-top:10px}
+    .chip{padding:10px 18px;border-radius:20px;background:var(--card);font-weight:600;font-size:15px;line-height:1.25;transition:background .15s,color .15s}
+    .field{display:block;margin-top:10px;width:100%;flex:0 1 170px;min-height:120px;resize:none;border:0;outline:0;
+      border-radius:20px;background:var(--card);padding:18px 20px;font-size:17px;line-height:1.25;color:var(--ink)}
+    .field::placeholder{color:var(--muted)}
+    .field:focus{box-shadow:0 0 0 2px var(--ink) inset}
+    #s6 h2,#s6 .sub{line-height:1.25}
+    #s6 .sub{font-size:15px}
+
+    /* 07 / 09 · Message */
+    .lh13 h2,.lh13 .sub{line-height:1.3}
+    .lh13 .sub{font-size:15px}
+    .card{flex:none;width:100%;max-width:340px;min-height:240px;margin-top:24px;border-radius:20px;background:var(--card);
+      padding:20px;font-size:17px;line-height:1.3}
+    .card p+p{margin-top:1.3em}
+    #s9 .card{margin-top:20px}
+    .replies{display:flex;flex-direction:column;gap:8px;margin-top:10px;margin-bottom:16px}
+    .reply{height:48px;border-radius:24px;background:var(--card);font-weight:600;font-size:16px;line-height:1.3;transition:background .15s,color .15s}
+
+    /* 08 · Réception */
+    #s8 h2{margin-top:calc(var(--gap-title) + 32px);max-width:350px}
+
+    @media (max-width:360px){h1,h2{font-size:24px}}
   </style>
 </head>
 <body>
-  <main class="screen">
+
+<!-- 01 · Accueil -->
+<main class="screen" id="s1">
+  <div class="bar">
     <button class="close" type="button" aria-label="Fermer"><img src="assets/fermer.svg" width="16" height="16" alt=""></button>
-    <h1><img class="logo" src="assets/logo.svg" width="274" height="62" alt="Réparer"></h1>
+  </div>
+  <div class="body">
+    <h1 style="margin-top:0"><img class="logo" src="assets/logo.svg" width="274" height="62" alt="Réparer"></h1>
     <p class="lead">Envie de faire la paix ?<br>L'appli qui fait le lien entre vous<br>et la personne que vous aimez.</p>
-    <div class="art"><img src="assets/accueil-doigts.png" width="340" height="340" alt="Deux petits doigts qui se réconfortent, l'un porte un pansement"></div>
-    <button class="btn" type="button">Commencer</button>
-  </main>
+    <div class="art"><img src="assets/accueil-doigts.png" alt="Deux petits doigts qui se réconfortent, l'un porte un pansement"></div>
+  </div>
+  <div class="foot"><button class="cta" type="button" data-go="2">Commencer</button></div>
+</main>
+
+<!-- 02 · Onboarding · Courage -->
+<section class="screen" id="s2">
+  <div class="bar">
+    <button class="back" type="button" aria-label="Retour"><img src="assets/retour.svg" alt=""></button>
+    <div class="dots" aria-label="Étape 1 sur 4"><i class="now"></i><i></i><i></i><i></i></div>
+    <button class="skip" type="button" data-go="6">Passer</button>
+  </div>
+  <div class="body">
+    <h2>Faire le premier pas,<br>c'est le plus dur.</h2>
+    <p class="sub">Vous êtes là : c'est déjà courageux.</p>
+    <div class="art" style="--size:280px"><img src="assets/courage.png" alt="Un petit doigt hésite au bord d'un plongeoir"></div>
+  </div>
+  <div class="foot"><button class="cta" type="button" data-go="3">Je me lance</button></div>
+</section>
+
+<!-- 03 · Onboarding · Espoir -->
+<section class="screen" id="s3">
+  <div class="bar">
+    <button class="back" type="button" aria-label="Retour"><img src="assets/retour.svg" alt=""></button>
+    <div class="dots" aria-label="Étape 2 sur 4"><i class="done"></i><i class="now"></i><i></i><i></i></div>
+    <button class="skip" type="button" data-go="6">Passer</button>
+  </div>
+  <div class="body">
+    <h2>Qu'est-ce que vous<br>voulez réparer ?</h2>
+    <p class="sub">On adapte les conseils à votre situation.</p>
+    <div class="art" style="--size:150px;flex:0 1 174px;min-height:90px"><img src="assets/espoir.png" alt="Deux doigts croisés pour se souhaiter bonne chance"></div>
+    <div class="choices" role="radiogroup" aria-label="Situation">
+      <button class="choice" type="button" aria-pressed="false">Une dispute récente</button>
+      <button class="choice" type="button" aria-pressed="false">Un silence qui dure</button>
+      <button class="choice" type="button" aria-pressed="false">Un malentendu</button>
+      <button class="choice" type="button" aria-pressed="false">Autre chose</button>
+    </div>
+  </div>
+  <div class="foot"><button class="cta" type="button" data-go="4">Continuer</button></div>
+</section>
+
+<!-- 04 · Onboarding · Soulagement -->
+<section class="screen" id="s4">
+  <div class="bar">
+    <button class="back" type="button" aria-label="Retour"><img src="assets/retour.svg" alt=""></button>
+    <div class="dots" aria-label="Étape 3 sur 4"><i class="done"></i><i class="done"></i><i class="now"></i><i></i></div>
+    <button class="skip" type="button" data-go="6">Passer</button>
+  </div>
+  <div class="body">
+    <h2>Pas besoin de trouver<br>les mots seul.</h2>
+    <p class="sub">On vous aide à écrire un message doux,<br>puis on le transmet pour vous.</p>
+    <div class="art" style="--size:280px"><img src="assets/soulagement.png" alt="Deux doigts qui se font un câlin"></div>
+  </div>
+  <div class="foot"><button class="cta" type="button" data-go="5">Continuer</button></div>
+</section>
+
+<!-- 05 · Onboarding · Joie -->
+<section class="screen" id="s5">
+  <div class="bar">
+    <button class="back" type="button" aria-label="Retour"><img src="assets/retour.svg" alt=""></button>
+    <div class="dots" aria-label="Étape 4 sur 4"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i></div>
+  </div>
+  <div class="body">
+    <h2>Prêt à faire la paix ?</h2>
+    <p class="sub">Écrivez votre premier message<br>en quelques minutes.</p>
+    <div class="art" style="--size:280px"><img src="assets/joie.png" alt="Un bouquet de ballons souriants"></div>
+  </div>
+  <div class="foot"><button class="cta" type="button" data-go="6">Écrire mon message</button></div>
+</section>
+
+<!-- 06 · Ce qui ne va pas -->
+<section class="screen" id="s6">
+  <div class="bar">
+    <button class="back" type="button" aria-label="Retour"><img src="assets/retour.svg" alt=""></button>
+  </div>
+  <div class="body">
+    <h2>Qu'est-ce qui<br>ne va pas ?</h2>
+    <p class="sub">Dites-le librement, avec vos mots.<br>Personne d'autre ne le lira.</p>
+    <div class="wide">
+      <p class="label" id="l-feel">Ce que je ressens</p>
+      <div class="chips" role="group" aria-labelledby="l-feel">
+        <button class="chip" type="button" aria-pressed="false">Blessé</button>
+        <button class="chip" type="button" aria-pressed="true">Incompris</button>
+        <button class="chip" type="button" aria-pressed="true">Triste</button>
+        <button class="chip" type="button" aria-pressed="false">En colère</button>
+        <button class="chip" type="button" aria-pressed="false">Seul</button>
+        <button class="chip" type="button" aria-pressed="false">Fatigué</button>
+      </div>
+      <label class="label" for="what" style="display:block">Ce qui s'est passé</label>
+    </div>
+    <textarea class="field wide" id="what" placeholder="Depuis notre dispute, j'ai l'impression que…"></textarea>
+    <div style="flex:1 0 8px"></div>
+  </div>
+  <div class="foot"><button class="cta" type="button" data-go="7">Continuer</button></div>
+</section>
+
+<!-- 07 · Version douce -->
+<section class="screen two-actions lh13" id="s7">
+  <div class="bar">
+    <button class="back" type="button" aria-label="Retour"><img src="assets/retour.svg" alt=""></button>
+  </div>
+  <div class="body">
+    <h2>Voici ce que<br>l'autre recevra</h2>
+    <p class="sub">On a adouci vos mots, sans changer le fond.</p>
+    <div class="card">
+      <p>Quand on s'est disputés samedi, je me suis senti incompris et triste.</p>
+      <p>Je tiens à toi, et j'ai besoin qu'on se parle calmement.</p>
+      <p>Est-ce que tu voudrais qu'on prenne un moment ensemble ce week-end ?</p>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="cta" type="button" data-go="8">Envoyer</button>
+    <button class="ghost" type="button" data-back>Modifier</button>
+  </div>
+</section>
+
+<!-- 08 · Réception (côté de l'autre personne) -->
+<section class="screen two-actions lh13" id="s8">
+  <div class="bar"></div>
+  <div class="body">
+    <h2>Quelqu'un qui tient à vous<br>veut faire la paix.</h2>
+    <p class="sub">Ouvrez son message quand vous êtes prêt.<br>Rien ne presse.</p>
+    <div class="art" style="--size:260px"><img src="assets/soulagement.png" alt="Deux doigts qui se font un câlin"></div>
+  </div>
+  <div class="foot">
+    <button class="cta" type="button" data-go="9">Lire le message</button>
+    <button class="ghost" type="button">Plus tard</button>
+  </div>
+</section>
+
+<!-- 09 · Réponse (côté de l'autre personne) -->
+<section class="screen lh13" id="s9">
+  <div class="bar">
+    <button class="back" type="button" aria-label="Retour"><img src="assets/retour.svg" alt=""></button>
+  </div>
+  <div class="body">
+    <h2>Un message pour vous</h2>
+    <div class="card">
+      <p>Quand on s'est disputés samedi, je me suis senti incompris et triste.</p>
+      <p>Je tiens à toi, et j'ai besoin qu'on se parle calmement.</p>
+      <p>Est-ce que tu voudrais qu'on prenne un moment ensemble ce week-end ?</p>
+    </div>
+    <div class="wide">
+      <p class="label" id="l-reply">Répondre en un geste</p>
+      <div class="replies" role="radiogroup" aria-labelledby="l-reply">
+        <button class="reply" type="button" aria-pressed="false">Moi aussi, je tiens à toi</button>
+        <button class="reply" type="button" aria-pressed="false">D'accord, parlons-en</button>
+        <button class="reply" type="button" aria-pressed="false">J'ai besoin d'un peu de temps</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Navigation : un écran visible à la fois, avec une pile pour la flèche retour.
+  const stack = [1];
+  function show(n){
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's' + n));
+    const b = document.querySelector('#s' + n + ' .body'); if (b) b.scrollTop = 0;
+  }
+  function go(n){ stack.push(n); history.pushState({n}, '', '#' + n); show(n); }
+  function back(){ if (stack.length > 1) history.back(); }
+  window.addEventListener('popstate', () => { if (stack.length > 1) stack.pop(); show(stack[stack.length - 1]); });
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.go) return go(+t.dataset.go);
+    if (t.classList.contains('back') || t.hasAttribute('data-back')) return back();
+    // Choix uniques (écrans 03 et 09) : un seul sélectionné à la fois
+    if (t.classList.contains('choice') || t.classList.contains('reply')) {
+      t.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === t));
+      return;
+    }
+    // Émotions (écran 06) : plusieurs possibles
+    if (t.classList.contains('chip')) t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true');
+  });
+
+  history.replaceState({n:1}, '', location.pathname);
+  show(1);
+</script>
 </body>
 </html>
