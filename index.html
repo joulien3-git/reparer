@@ -99,7 +99,21 @@
     /* 08 · Réception */
     #s8 h2{margin-top:calc(var(--gap-title) + 32px);max-width:350px}
 
+    /* Repères ajoutés pour expliquer le parcours */
+    .side{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:13px;background:var(--card);
+      font-weight:600;font-size:13px;line-height:1;color:var(--muted);white-space:nowrap}
+    .side::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--ink)}
+    .bar .side{position:absolute;top:-3px}
+    .step{margin-top:20px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+    .step p{display:flex;gap:12px;align-items:flex-start;text-align:left;font-size:15px;line-height:1.3;
+      background:var(--card);border-radius:20px;padding:14px 18px}
+    .step b{flex:none;width:24px;height:24px;border-radius:12px;background:var(--ink);color:#fff;font-size:13px;display:grid;place-items:center}
+    .cta[hidden]{display:none}
+    .reveal{animation:rise .25s ease-out}
+    @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+
     @media (max-width:360px){h1,h2{font-size:24px}}
+    @media (max-height:600px){#senvoye .art{display:none}}
   </style>
 </head>
 <body>
@@ -223,14 +237,33 @@
     </div>
   </div>
   <div class="foot">
-    <button class="cta" type="button" data-go="8">Envoyer</button>
+    <button class="cta" type="button" data-go="envoye">Envoyer</button>
     <button class="ghost" type="button" data-back>Modifier</button>
   </div>
 </section>
 
+<!-- Transition ajoutée : explique qu'on passe du côté de l'autre personne -->
+<section class="screen lh13" id="senvoye">
+  <div class="bar">
+    <button class="back" type="button" aria-label="Retour"><img src="assets/retour.svg?v=3" alt=""></button>
+  </div>
+  <div class="body">
+    <h2>Message envoyé</h2>
+    <p class="sub">Votre message est en route, tout en douceur.</p>
+    <div class="art" style="--size:200px;min-height:110px"><img src="assets/joie.png?v=3" alt="Un bouquet de ballons souriants"></div>
+    <div class="step">
+      <p><b>1</b>Vous avez dit ce qui n'allait pas, avec vos mots.</p>
+      <p><b>2</b>Réparer l'a reformulé avec douceur, sans changer le fond.</p>
+      <p><b>3</b>Voyons maintenant ce que l'autre personne reçoit sur son téléphone.</p>
+    </div>
+    <div style="flex:0 0 12px"></div>
+  </div>
+  <div class="foot"><button class="cta" type="button" data-go="8">Voir son écran</button></div>
+</section>
+
 <!-- 08 · Réception (côté de l'autre personne) -->
 <section class="screen two-actions lh13" id="s8">
-  <div class="bar"></div>
+  <div class="bar"><span class="side">Côté de l'autre personne</span></div>
   <div class="body">
     <h2>Quelqu'un qui tient à vous<br>veut faire la paix.</h2>
     <p class="sub">Ouvrez son message quand vous êtes prêt.<br>Rien ne presse.</p>
@@ -246,6 +279,7 @@
 <section class="screen lh13" id="s9">
   <div class="bar">
     <button class="back" type="button" aria-label="Retour"><img src="assets/retour.svg?v=3" alt=""></button>
+    <span class="side">Côté de l'autre personne</span>
   </div>
   <div class="body">
     <h2>Un message pour vous</h2>
@@ -263,6 +297,19 @@
       </div>
     </div>
   </div>
+  <div class="foot"><button class="cta" type="button" data-go="fin" id="send-reply" hidden>Envoyer ma réponse</button></div>
+</section>
+
+<!-- Fin ajoutée : la réponse repart vers la personne qui a écrit -->
+<section class="screen lh13" id="sfin">
+  <div class="bar"><span class="side">Côté de l'autre personne</span></div>
+  <div class="body">
+    <h2>Réponse envoyée</h2>
+    <p class="sub"><span id="fin-reply"></span><br>La personne qui vous a écrit va la recevoir.</p>
+    <div class="art" style="--size:280px"><img src="assets/accueil-doigts.png?v=3" alt="Deux petits doigts qui se réconfortent, l'un porte un pansement"></div>
+    <p class="sub" style="color:var(--ink);font-size:17px;margin-bottom:8px">Le premier pas est fait, ensemble.</p>
+  </div>
+  <div class="foot"><button class="cta" type="button" data-home>Revenir à l'accueil</button></div>
 </section>
 
 <script>
@@ -278,13 +325,22 @@
 
   document.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.go) return go(+t.dataset.go);
+    if (t.dataset.go) return go(t.dataset.go);
     // « Plus tard » : retour à l'accueil, le parcours repart de zéro
-    if (t.hasAttribute('data-home')) { stack.length = 1; history.pushState({n:1}, '', location.pathname); return show(1); }
+    if (t.hasAttribute('data-home')) {
+      document.querySelectorAll('#s9 .reply').forEach(x => x.setAttribute('aria-pressed', false));
+      document.getElementById('send-reply').hidden = true;
+      stack.length = 1; history.pushState({n:1}, '', location.pathname); return show(1); }
     if (t.classList.contains('back') || t.hasAttribute('data-back')) return back();
     // Choix uniques (écrans 03 et 09) : un seul sélectionné à la fois
     if (t.classList.contains('choice') || t.classList.contains('reply')) {
       t.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === t));
+      // Écran 09 : une fois la réponse choisie, on peut l'envoyer
+      if (t.classList.contains('reply')) {
+        const send = document.getElementById('send-reply');
+        if (send.hidden) { send.hidden = false; send.classList.add('reveal'); }
+        document.getElementById('fin-reply').textContent = '« ' + t.textContent + ' »';
+      }
       return;
     }
     // Émotions (écran 06) : plusieurs possibles
