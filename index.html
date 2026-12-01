@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Réparer">
+  <meta name="theme-color" content="#f0f0f2">
+  <title>Réparer</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:#f0f0f2;color:#161617;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    .screen{position:relative;max-width:430px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;align-items:center;
+      padding:calc(env(safe-area-inset-top) + 70px) 24px calc(env(safe-area-inset-bottom) + 40px)}
+    .close{position:absolute;top:calc(env(safe-area-inset-top) + 64px);right:18px;width:28px;height:28px;border:0;background:none;display:grid;place-items:center;opacity:.9}
+    .logo{margin-top:90px;width:274px;max-width:72vw;height:auto}
+    .lead{margin-top:14px;font-size:18px;line-height:1.3;text-align:center;max-width:340px}
+    .art{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding:16px 0}
+    .art img{width:100%;max-width:340px;height:auto}
+    .btn{width:264px;height:56px;border:0;border-radius:28px;background:#161617;color:#fff;font:600 18px Outfit,system-ui,sans-serif;cursor:pointer}
+    .btn:active{transform:scale(.98)}
+    @media (max-height:700px){.logo{margin-top:40px}.art img{max-width:260px}}
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <button class="close" type="button" aria-label="Fermer"><img src="assets/fermer.svg" width="16" height="16" alt=""></button>
+    <h1><img class="logo" src="assets/logo.svg" width="274" height="62" alt="Réparer"></h1>
+    <p class="lead">Envie de faire la paix ?<br>L'appli qui fait le lien entre vous<br>et la personne que vous aimez.</p>
+    <div class="art"><img src="assets/accueil-doigts.png" width="340" height="340" alt="Deux petits doigts qui se réconfortent, l'un porte un pansement"></div>
+    <button class="btn" type="button">Commencer</button>
+  </main>
+</body>
+</html>
